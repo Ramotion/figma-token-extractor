@@ -1,0 +1,14 @@
+:where(html) {
+  font-family: var(--primitive-typography-font-family-base), system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  font-size: var(--primitive-typography-font-size-16);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(*) {
+    transition-duration: 0.01ms !important;
+  }
+}

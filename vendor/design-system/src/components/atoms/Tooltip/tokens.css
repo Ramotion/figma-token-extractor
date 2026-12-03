@@ -1,0 +1,10 @@
+:root {
+  --atoms-tooltip-background: var(--semantic-background-neutral);
+  --atoms-tooltip-text-color: var(--semantic-text_inverse-primary);
+  --atoms-tooltip-padding-x: var(--primitive-spacing-24);
+  --atoms-tooltip-padding-y: var(--primitive-spacing-8);
+  --atoms-tooltip-radius: var(--primitive-radius-8);
+  --atoms-tooltip-secondary-padding-x: var(--primitive-spacing-20);
+  --atoms-tooltip-secondary-padding-y: var(--primitive-spacing-8);
+  --atoms-tooltip-secondary-radius: var(--primitive-radius-full);
+}

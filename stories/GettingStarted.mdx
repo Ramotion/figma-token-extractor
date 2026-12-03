@@ -1,0 +1,128 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Steps, Step, Settings } from './components/Layout.jsx';
+import { Callout, DocLink } from './components/shared.jsx';
+
+<Meta title="Start here/Getting started" />
+
+# Getting started
+
+From a component in Figma to its tokens in `tokens.json`. You need **Node.js 20+**,
+**Claude Code** with the **Opus** model, and edit access to the design-system file in Figma.
+
+The scripts have no dependencies — `npm install` is only needed for this documentation.
+
+## 1. Refresh tokens.json
+
+The classifier compares colours against the palette and roles in `tokens.json`, so it has to
+match Figma. Refresh it whenever the design system changed: run the
+[Design Tokens](https://figma.com/community/plugin/888356646278934516/design-tokens) plugin on the
+design-system file with exactly these settings. Click a row to tick it off.
+
+<Settings
+  title="Design Tokens · File export settings"
+  items={[
+    ['Include types: Figma Variables (BETA)', true],
+    ['Include types: every other type (Colors, Typography, Radii…)', false],
+    ['Compress JSON output file', false],
+    ['Exclude extension property', true],
+  ]}
+/>
+
+<Settings
+  title="Design Tokens · Advanced settings"
+  items={[
+    ['Add mode to design token name (if 2 or more modes)', true],
+    ['Add mode to design token value', false],
+    ['Resolve same collection or same mode variable references', false],
+    ['Include token prefix in token names', true],
+  ]}
+/>
+
+Replace `tokens.json` with the result, then:
+
+```bash
+npm run check   # must be clean — if not, fix it in Figma and export again
+```
+
+<Callout kind="warning" title="A stale tokens.json misclassifies colours">
+  The classifier only knows the palette and roles in the file. Extracting against an old export
+  can call a colour “missing” that Figma already has — or the other way round.
+</Callout>
+
+## 2. Export the component
+
+Select the component frame with **every variant**, then use Figma’s own **Export** panel:
+
+<Settings
+  title="Figma · Export as SVG"
+  items={[
+    ['Ignore overlapping layers', true],
+    ['Include bounding box', true],
+    ['Include "id" attribute', true],
+    ['Outline text', false],
+  ]}
+/>
+
+Save it in the folder of its layer — **the folder decides where the tokens land**:
+
+| Saved as | Tokens go to |
+| --- | --- |
+| `input/atoms/tabs.svg` | `generated/atoms/tab.json` → `atoms.tab` |
+| `input/molecules/card.svg` | `generated/molecules/card.json` → `molecules.card` |
+| `input/organisms/header.svg` | `generated/organisms/header.json` → `organisms.header` |
+| `input/tabs.svg` | treated as an atom |
+
+## 3. Extract, check, merge
+
+<Steps>
+  <Step title="Extract with /tokens">
+
+```bash
+claude                          # from the repository root
+/tokens input/atoms/tabs.svg
+```
+
+The model reads the rules, classifies every colour, diffs the variants, writes
+`generated/atoms/tab.json` and prints a report: what was added, what is **blocked**, open
+questions, and what the SVG did not carry. It does **not** merge.
+
+  </Step>
+  <Step title="Unblock, if the report says so">
+
+If a colour has no semantic role, the report gives the exact JSON to add. A designer adds it in
+Figma, `tokens.json` is re-exported (step 1), and the same fragment is checked again:
+
+```bash
+npm run check -- generated/atoms/tab.json
+```
+
+  </Step>
+  <Step title="Preview and merge">
+
+```bash
+npm run merge -- generated/atoms/tab.json --dry    # preview: added, changed, stale
+npm run merge -- generated/atoms/tab.json          # write tokens.json
+npm run merge -- generated/atoms/tab.json --prune  # also remove stale tokens
+```
+
+  </Step>
+  <Step title="Import into Figma">
+
+Load `tokens.json` with the **token-importer** plugin. It only adds variables — so when merge
+reported **changed** or removed tokens, delete those variables in Figma first.
+
+  </Step>
+</Steps>
+
+<Callout kind="tip" title="Try it without Figma">
+  The repository ships a real export: `examples/tabs.svg`. Run `/tokens examples/tabs.svg`, or
+  walk through the same example on <DocLink id="guide-how-it-works--docs">How it works</DocLink>.
+</Callout>
+
+## Run this documentation
+
+```bash
+npm install
+npm run storybook        # http://localhost:6007
+npm run build-storybook  # static site in storybook-static/
+```

@@ -1,0 +1,12 @@
+:root {
+  --atoms-icon-size: var(--primitive-size-20);
+  --atoms-icon-sm-size: var(--primitive-size-16);
+  --atoms-icon-lg-size: var(--primitive-size-24);
+  --atoms-icon-shapes-circle-color: var(--semantic-decorative-shape-sky);
+  --atoms-icon-shapes-rectangle-color: var(--semantic-decorative-shape-lime);
+  --atoms-icon-shapes-triangle-color: var(--semantic-decorative-shape-mint);
+  --atoms-icon-shapes-bar-color: var(--semantic-decorative-shape-violet);
+  --atoms-icon-shapes-pentagon-color: var(--semantic-decorative-shape-yellow);
+  --atoms-icon-shapes-square-color: var(--semantic-decorative-shape-fuchsia);
+  --atoms-icon-shapes-heart-color: var(--semantic-decorative-shape-rose);
+}

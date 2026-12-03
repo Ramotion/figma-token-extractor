@@ -1,0 +1,32 @@
+stages:
+  - security
+  - test
+
+variables:
+  AST_ENABLE_MR_PIPELINES: "true"
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+
+forbidden-files:
+  stage: security
+  image: python:3.12-alpine
+  script:
+    - python scripts/ci/check_forbidden_files.py
+
+verify:
+  stage: test
+  image: node:20-alpine
+  script:
+    - npm test
+    - npm run check

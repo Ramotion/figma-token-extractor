@@ -1,0 +1,70 @@
+@import './tokens.css';
+
+.input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--atoms-input-error-gap);
+  width: 100%;
+  min-width: var(--atoms-input-min-width);
+}
+
+.input__control {
+  position: relative;
+  display: flex;
+}
+
+.input__field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--atoms-input-padding);
+  color: var(--atoms-input-text-color);
+  background-color: var(--atoms-input-background);
+  border:
+    var(--atoms-input-hover-border-size)
+    solid
+    var(--input-border-color, transparent);
+  border-radius: var(--atoms-input-radius);
+  outline: none;
+  transition: border-color var(--primitive-duration-fast, 150ms) var(--primitive-easing-standard, ease);
+
+  &::placeholder {
+    color: var(--atoms-input-text-color);
+  }
+
+  &:hover:not(:disabled) {
+    --input-border-color: var(--atoms-input-hover-border-color);
+  }
+
+  .input_error &:not(:disabled) {
+    --input-border-color: var(--atoms-input-error-border-color);
+  }
+
+  &:focus:not(:disabled) {
+    --input-border-color: var(--atoms-input-pressed-border-color);
+  }
+
+  .input_focus &:focus:not(:disabled) {
+    --input-border-color: var(--atoms-input-focus-border-color);
+
+    outline: var(--atoms-input-focus-border-size) solid var(--atoms-input-focus-border-color);
+    outline-offset: calc(-1 * var(--atoms-input-focus-border-size));
+  }
+
+  &:disabled {
+    opacity: calc(var(--atoms-input-disabled-opacity) / 100);
+    cursor: not-allowed;
+  }
+}
+
+.input__tooltip {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  margin-top: var(--atoms-input-typing-gap);
+  white-space: nowrap;
+}
+
+.input__error {
+  color: var(--atoms-input-error-text-color);
+}

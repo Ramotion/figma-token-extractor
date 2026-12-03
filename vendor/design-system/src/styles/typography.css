@@ -1,0 +1,194 @@
+/* Generated from text-styles.json by typography.build.js — do not edit. */
+
+.headline-1 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-24);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.headline-2 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-20);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.headline-3 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-16);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.headline-4 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-14);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-1 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-15);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-1-medium {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-15);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-1-semibold {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-15);
+  font-weight: var(--primitive-typography-font-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-2 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-13);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-2-medium {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-13);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-2-semibold {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-13);
+  font-weight: var(--primitive-typography-font-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-3 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-12);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-3-medium {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-12);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-3-semibold {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-12);
+  font-weight: var(--primitive-typography-font-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-4 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-11);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-4-medium {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-11);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.body-4-semibold {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-11);
+  font-weight: var(--primitive-typography-font-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.button-1 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-14);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.button-2 {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-12);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.label {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-12);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.input {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-13);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tab {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-13);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.overline {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-11);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.link {
+  font-family: var(--primitive-typography-font-family-base);
+  font-size: var(--primitive-typography-font-size-13);
+  font-weight: var(--primitive-typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.code {
+  font-family: 'Roboto Mono';
+  font-size: var(--primitive-typography-font-size-12);
+  font-weight: var(--primitive-typography-font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+

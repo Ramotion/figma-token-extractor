@@ -1,0 +1,92 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Architecture, PathExplorer } from './components/Architecture.jsx';
+import { Callout } from './components/shared.jsx';
+
+<Meta title="Guide/Token architecture" />
+
+# Token architecture
+
+`tokens.json` has three kinds of collection. Each has one job, and references only ever point
+**down**.
+
+<Architecture />
+
+| Collection | Holds | May reference |
+| --- | --- | --- |
+| `atoms`, `molecules`, `organisms` | the tokens of one component each | colours → `semantic`; everything else → `primitive` |
+| `semantic` | colours with a meaning: `text/primary`, `background/brand` … | `primitive.color` only |
+| `primitive` | raw values: the palette and every scale | nothing — literals only |
+
+- There is **no semantic layer for sizes**: a padding of 12 means the same in every component, so
+  components take dimensions straight from the primitive scale.
+- A component **never references another component**.
+- There are **no other collections**. Dark mode, when it comes, will be a second mode on
+  `semantic`, not a new collection.
+- The `*_inverse` groups (`text_inverse`, `background_inverse` …) are ordinary roles for dark
+  surfaces inside the light UI — a tooltip, for example.
+
+The extractor writes **component layers only**. `primitive` and `semantic` are designed in Figma;
+what they lack is proposed as JSON for a person to add.
+
+## Which scale a dimension comes from
+
+The scale is picked by **what the value is**, not by its number — `spacing/8` and `radius/8` are
+both 8px, but only one of them is a radius.
+
+| Property (last segment) | Scale |
+| --- | --- |
+| `padding`, `padding-x`, `padding-y`, `padding-top` / `-right` / `-bottom` / `-left`, `gap` | `primitive.spacing.*` |
+| `radius` | `primitive.radius.*` — a pill is `radius.full` |
+| `border-size`, `divider-size`, `outline-size` | `primitive.border-weight.*` |
+| `size`, `width`, `height` | `primitive.size.*` |
+| `shadow-x`, `shadow-y`, `shadow-blur`, `shadow-spread` | `primitive.effect.*` |
+| `opacity` | `primitive.opacity.*` |
+
+- Pixel values are whole numbers. A value not on its scale is not invented: the nearest step is
+  written, with a `TODO` carrying the measured value.
+- **Shadows.** Figma exports `stdDeviation` as **half** of its blur: `shadow-blur` = 2 ×
+  `stdDeviation`. The shadow colour is the last row of the final colour matrix —
+  `0 0 0 0.04 0` is black at 4%, `#0000000a`.
+
+## Naming inside a component
+
+```
+<layer>.<component>.<part?>.<variant?>.<size?>.<state?>.<state?>.<property>
+```
+
+Every folder is optional, but when several are used they always nest **part → variant → size →
+state**. Type a path, or pick one — each folder is labelled with its kind, and the real validator
+judges the name.
+
+<PathExplorer />
+
+| Folder kind | Vocabulary |
+| --- | --- |
+| part | anything not listed below — a piece of the component with a look of its own |
+| variant | `primary`, `primary-black`, `primary-blue`, `secondary`, `tertiary`, `ghost`, `outline`, `inverse`, `neutral`, `brand`, `icon`, `blue`, `gray` |
+| size | `xs`, `sm`, `md`, `lg`, `xl` |
+| state | `hover`, `pressed`, `active`, `focus`, `error`, `disabled`, `typing`, `loading`, `selected`, `checked`, `indeterminate` |
+
+- Two states nest **persistent, then interactive**: `tag/secondary/active/hover/background`.
+- A size is its own folder: `button/icon/xs/size`, never `button/icon-xs/size`.
+- Figma property values become folder names in kebab-case: `variant=primary_black` → `primary-black`.
+- The last segment is the **property**, optionally with an element prefix: `title-color`,
+  `footer-padding-top`. `background` and `*-color` are colours; everything in the scale table is a
+  dimension.
+
+<Callout kind="warning" title="No typography tokens">
+  `font-family`, `font-size`, `font-weight`, `line-height` and `letter-spacing` are never component
+  tokens. Text is set with the design system’s text styles; the report names the style to use.
+</Callout>
+
+## Diffing variants — the core rule
+
+An SVG arrives with every state at once. A token is written **only for a difference**:
+
+1. The **base state** — every property off, or at its default — goes to the root of the component.
+2. Every other state holds only what differs from the base.
+3. A **combined** state is compared with its nearest parent: `active=True, hover=Yes` against
+   `active=True, hover=No`, not against the base.
+
+So in the tab example, `active.hover` holds a border and nothing else — the background and text
+colour it shares with `active` are not repeated.

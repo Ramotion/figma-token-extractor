@@ -1,0 +1,5 @@
+/* :where() keeps specificity at zero, so a component's own class always wins. */
+:where(.text) {
+  margin: 0;
+  color: inherit;
+}

@@ -1,0 +1,63 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Term } from './components/Layout.jsx';
+import { DocLink } from './components/shared.jsx';
+
+<Meta title="Reference/Commands and FAQ" />
+
+# Commands and FAQ
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | validate the whole `tokens.json` |
+| `npm run check -- generated/atoms/tab.json` | validate a fragment against `tokens.json`, inside its layer |
+| `npm run color -- "#0083C9"` | classify a colour: palette match, roles, case, whether it blocks |
+| `npm run color -- "#F2F2F2" --role=semantic.background.hover` | compare against the role expected by meaning |
+| `npm run color -- "#0A0A0A" --role=semantic.text.strong` | name the role to propose when none covers the colour |
+| `npm run merge -- generated/<layer>/<c>.json [--dry] [--prune]` | merge a fragment; refused on any error |
+| `npm test` | the test suite |
+| `npm run storybook` | this documentation, on port 6007 |
+| `/tokens <file.svg> [name]` | extraction, in Claude Code (Opus) |
+
+## Glossary
+
+<dl>
+  <Term name="Component token">A colour or dimension of one component — its background, padding, radius — stored in atoms, molecules or organisms.</Term>
+  <Term name="Fragment">The JSON the model writes for one component, in <code>generated/&lt;layer&gt;/</code>. Merged into tokens.json only when clean.</Term>
+  <Term name="Semantic role">A colour with a meaning, like <code>text.primary</code>. Component colours may reference only these.</Term>
+  <Term name="Primitive">A raw value: a palette colour or a step of a scale. Holds literals only.</Term>
+  <Term name="Layer">atoms, molecules or organisms — chosen by the folder the SVG is saved in.</Term>
+  <Term name="Base state">The variant with every property off or at its default. Its values go to the component root.</Term>
+  <Term name="Blocked">A fragment that references a role Figma does not have yet. It cannot be merged until the role exists.</Term>
+  <Term name="Open question">A <code>TODO:</code> note in a token’s description. Listed by check; does not block.</Term>
+  <Term name="Stale token">A token the component has in tokens.json but not in the fragment. <code>--prune</code> removes it.</Term>
+  <Term name="ΔE / SNAP">Distance between two colours in OKLab. Below SNAP (0.02) they count as the same colour.</Term>
+</dl>
+
+## FAQ
+
+**Why can’t the model just write `tokens.json`?**
+A model editing a large source of truth directly is a bad trade. A small fragment is reviewable as a
+diff, and a deterministic script applies it only after every rule passes.
+
+**A colour is blocked. Can I reference the primitive for now?**
+No — that is an error, by design. A “temporary” primitive reference stays forever and the component
+drifts away from the meaning layer. Add the role in Figma; the fragment then merges unchanged.
+
+**Why does a token have a `TODO` description?**
+Someone has to decide something: a colour that is not case A, a value rounded onto its scale, or a
+value inferred rather than measured. Everything else has no description at all.
+
+**I changed a value and merged. Why didn’t Figma change?**
+token-importer only adds variables. Delete the changed variable in Figma, then import again.
+
+**The text in my SVG is outlined. What now?**
+The text style cannot be read and padding can only be inferred from the bounding box. Export again
+with **Outline text** off — see <DocLink id="start-here-getting-started--docs">Getting started</DocLink>.
+
+**Why no `font-size` tokens?**
+Typography is set with text styles in the design system. The report names the style to use.
+
+**Do I need `npm install`?**
+Only for this documentation. The scripts and tests have no dependencies.

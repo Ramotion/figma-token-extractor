@@ -1,0 +1,38 @@
+@import './tokens.css';
+
+.icon {
+  display: block;
+  flex: none;
+  color: var(--icon-color, currentColor);
+}
+
+.icon_size_small {
+  width: var(--atoms-icon-sm-size);
+  height: var(--atoms-icon-sm-size);
+}
+
+.icon_size_medium {
+  width: var(--atoms-icon-size);
+  height: var(--atoms-icon-size);
+}
+
+.icon_size_large {
+  width: var(--atoms-icon-lg-size);
+  height: var(--atoms-icon-lg-size);
+}
+
+.icon_spinning {
+  animation: icon-spin 900ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon_spinning {
+    animation: none;
+  }
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

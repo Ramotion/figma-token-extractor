@@ -1,0 +1,37 @@
+@import './tokens.css';
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(
+    --tooltip-padding,
+    var(--atoms-tooltip-padding-y)
+    var(--atoms-tooltip-padding-x)
+  );
+  color: var(--atoms-tooltip-text-color);
+  background-color: var(--atoms-tooltip-background);
+  border-radius: var(--tooltip-radius, var(--atoms-tooltip-radius));
+
+  &::before {
+    --tooltip-gap: 2px;
+
+    position: absolute;
+    top: 0;
+    left: 23px;
+    width: 19px;
+    height: 8px;
+    background-color: var(--atoms-tooltip-background);
+    clip-path: path('M7.75685 1.02967C8.52146 -0.343225 10.4785 -0.343224 11.2432 1.02967L11.7063 1.86129C13.1232 4.40538 15.7885 5.97984 18.6785 5.97998L19 5.98V8H0V5.97951L0.320958 5.97952C3.21128 5.97966 5.87694 4.40516 7.29395 1.86083L7.75685 1.02967Z');
+    transform: translateY(calc(-100% + var(--tooltip-gap)));
+    content: '';
+  }
+
+  &_type_secondary {
+    --tooltip-padding:
+      var(--atoms-tooltip-secondary-padding-y)
+      var(--atoms-tooltip-secondary-padding-x);
+    --tooltip-radius: var(--atoms-tooltip-secondary-radius);
+  }
+}

@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FragmentLab } from './components/FragmentLab.jsx';
+import { Callout } from './components/shared.jsx';
+
+<Meta title="Try it/Fragment lab" />
+
+# Fragment lab
+
+Write or paste a fragment, pick its layer, and see what `npm run check` and
+`npm run merge --dry` say — instantly, as you type. These are the scripts from `scripts/`,
+running against the real `tokens.json`.
+
+<FragmentLab />
+
+<Callout kind="tip" title="Things to try">
+  - In **Worked example**, tick **tokens.json has the 4 roles**: the same fragment goes from four
+    errors to a merge preview.
+  - In **A clean new component**, change `radius` to `{primitive.spacing.8}` — wrong scale.
+  - Move the `secondary` folder under a `hover` folder — folders out of order.
+  - In **Example, roles added**, look at the **stale** list: tokens `atoms.tab` has today that the
+    fragment does not. Tick `--prune` to see them removed.
+</Callout>

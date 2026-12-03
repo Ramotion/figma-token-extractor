@@ -1,0 +1,18 @@
+:root {
+  --atoms-input-background: var(--semantic-background-secondary);
+  --atoms-input-padding: var(--primitive-spacing-16);
+  --atoms-input-radius: var(--primitive-radius-8);
+  --atoms-input-text-color: var(--semantic-text-primary);
+  --atoms-input-hover-border-color: var(--semantic-border-primary);
+  --atoms-input-hover-border-size: var(--primitive-border-weight-1);
+  --atoms-input-pressed-border-color: var(--semantic-border-brand);
+  --atoms-input-typing-gap: var(--primitive-spacing-8);
+  --atoms-input-focus-border-size: var(--primitive-border-weight-2);
+  --atoms-input-focus-border-color: var(--semantic-border-focus);
+  --atoms-input-error-border-size: var(--primitive-border-weight-1);
+  --atoms-input-error-border-color: var(--semantic-border-error);
+  --atoms-input-error-text-color: var(--semantic-text-error);
+  --atoms-input-error-gap: var(--primitive-spacing-4);
+  --atoms-input-min-width: var(--primitive-size-256);
+  --atoms-input-disabled-opacity: var(--primitive-opacity-50);
+}

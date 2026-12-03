@@ -1,0 +1,131 @@
+@import './tokens.css';
+
+.button {
+  --button-size: var(--atoms-button-height);
+  --button-padding-x: var(--atoms-button-padding-x);
+  --button-gap: var(--atoms-button-gap);
+  --button-text-color: var(--atoms-button-text-color);
+  --button-icon-color: var(--atoms-button-icon-color);
+  --button-loader-color: var(--atoms-button-loading-loader-color);
+  --button-background: var(--atoms-button-background);
+  --button-hover-background: var(--atoms-button-hover-background);
+  --button-pressed-background: var(--atoms-button-pressed-background);
+  --button-focus-border-size: var(--atoms-button-focus-border-size);
+  --button-focus-offset: 0px;
+  --icon-color: var(--button-icon-color);
+
+  display: inline-flex;
+  gap: var(--button-gap);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--button-size);
+  padding: 0 var(--button-padding-x);
+  text-decoration: none;
+  color: var(--button-text-color);
+  background-color: var(--button-background);
+  border: none;
+  border-radius: var(--atoms-button-radius);
+  cursor: pointer;
+  transition:
+    background-color var(--primitive-duration-fast, 150ms)
+      var(--primitive-easing-standard, ease),
+    color var(--primitive-duration-fast, 150ms)
+      var(--primitive-easing-standard, ease);
+
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--button-hover-background);
+  }
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--button-pressed-background);
+  }
+
+  &:focus-visible {
+    outline: var(--button-focus-border-size) solid var(--atoms-button-focus-border-color);
+    outline-offset: var(--button-focus-offset);
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    opacity: calc(var(--atoms-button-disabled-opacity) / 100);
+    cursor: not-allowed;
+  }
+
+  &[aria-busy="true"] {
+    --button-gap: var(--button-loading-gap, var(--atoms-button-loading-gap));
+
+    opacity: calc(var(--atoms-button-loading-opacity) / 100);
+  }
+
+  &_variant_primary-blue {
+    --button-background: var(--atoms-button-primary-blue-background);
+    --button-hover-background: var(--atoms-button-primary-blue-hover-background);
+    --button-pressed-background: var(--atoms-button-primary-blue-pressed-background);
+  }
+
+  &_variant_secondary {
+    --button-text-color: var(--atoms-button-secondary-text-color);
+    --button-icon-color: var(--atoms-button-secondary-icon-color);
+    --button-loader-color: var(--atoms-button-secondary-loading-loader-color);
+    --button-background: var(--atoms-button-secondary-background);
+    --button-hover-background: var(--atoms-button-secondary-hover-background);
+    --button-pressed-background: var(--atoms-button-secondary-pressed-background);
+  }
+
+  &_variant_ghost {
+    --button-text-color: var(--atoms-button-ghost-text-color);
+    --button-icon-color: var(--atoms-button-ghost-icon-color);
+    --button-loader-color: var(--atoms-button-ghost-loading-loader-color);
+    --button-background: transparent;
+    --button-hover-background: var(--atoms-button-ghost-hover-background);
+    --button-pressed-background: var(--atoms-button-ghost-pressed-background);
+  }
+
+  &_size_xs {
+    --button-size: var(--atoms-button-xs-height);
+    --button-padding-x: var(--atoms-button-xs-padding-x);
+    --button-gap: var(--atoms-button-xs-gap);
+    --button-loading-gap: var(--atoms-button-xs-loading-gap);
+  }
+
+  &_size_sm {
+    --button-size: var(--atoms-button-sm-height);
+    --button-gap: var(--atoms-button-sm-gap);
+    --button-loading-gap: var(--atoms-button-sm-loading-gap);
+  }
+
+  &_size_lg {
+    --button-size: var(--atoms-button-lg-height);
+  }
+
+  &_icon {
+    --button-size: var(--atoms-button-icon-size);
+    --button-padding-x: var(--atoms-button-icon-padding-x);
+    --button-focus-border-size: var(--atoms-button-icon-focus-border-size);
+    --button-focus-offset: calc(-1 * var(--button-focus-border-size));
+
+    width: var(--button-size);
+
+    &.button_size_xs {
+      --button-size: var(--atoms-button-icon-xs-size);
+      --button-padding-x: var(--atoms-button-icon-xs-padding-x);
+    }
+
+    &.button_size_sm {
+      --button-size: var(--atoms-button-icon-sm-size);
+      --button-padding-x: var(--atoms-button-icon-sm-padding-x);
+    }
+
+    &.button_size_lg {
+      --button-size: var(--atoms-button-icon-lg-size);
+      --button-padding-x: var(--atoms-button-icon-lg-padding-x);
+    }
+  }
+}
+
+.button__spinner {
+  --icon-color: var(--button-loader-color);
+
+  width: var(--atoms-button-loading-loader-size);
+  height: var(--atoms-button-loading-loader-size);
+}

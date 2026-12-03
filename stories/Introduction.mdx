@@ -1,0 +1,70 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Hero } from './components/Hero.jsx';
+import { Cards, NavCard } from './components/Layout.jsx';
+import { Callout } from './components/shared.jsx';
+
+<Meta title="Start here/Introduction" />
+
+# Token Extractor
+
+<Hero />
+
+**Token Extractor** turns a Figma component into **component tokens** — its colours, paddings,
+radii, borders and shadows — and makes sure every one of them follows the design system’s rules
+before it can reach `tokens.json`.
+
+You export a component from Figma as SVG. A model (Claude Opus) reads it under strict rules and
+writes a small JSON **fragment**. A validator checks every rule. Only a clean fragment is merged.
+The result goes into Figma through the **token-importer** plugin.
+
+## Why it exists
+
+Component tokens are the most repetitive part of a design system, and the easiest to get subtly
+wrong by hand:
+
+- a colour copied by eye is a shade off, and nobody notices;
+- a component points at a raw palette colour instead of a meaning, so it stops following the theme;
+- a padding comes from the radius scale because both happen to be 8px;
+- a hover state repeats every property instead of only what changes;
+- a colour the system does not have slips in as a hex code, and stays there forever.
+
+Token Extractor makes each of these an **error**. A fragment with an error never gets into
+`tokens.json` — and a colour the system does not cover **stops the merge** until a designer adds
+the missing role in Figma.
+
+## Four pieces
+
+| Piece | What it does | Where |
+| --- | --- | --- |
+| **The rules** | The contract the model follows: architecture, scales, naming, colour policy | `docs/token-rules.md` |
+| **The colour classifier** | Decides which semantic role a colour from a mockup is — never by eye | `scripts/color.mjs` |
+| **The validator** | Checks every rule; any broken rule is an error | `scripts/check.mjs` |
+| **The merge** | Writes a fragment into `tokens.json`, and refuses anything the validator rejects | `scripts/merge.mjs` |
+
+## Where to go next
+
+<Cards>
+  <NavCard id="start-here-getting-started--docs" icon="arrow" title="Getting started">
+    From a Figma component to merged tokens, step by step, with every export setting.
+  </NavCard>
+  <NavCard id="guide-how-it-works--docs" icon="layers" title="How it works">
+    The pipeline, animated, and the worked example — tabs.svg — walked through live.
+  </NavCard>
+  <NavCard id="guide-token-architecture--docs" icon="layers" title="Token architecture">
+    primitive, semantic and components: what references what, and how tokens are named.
+  </NavCard>
+  <NavCard id="guide-colour-policy--docs" icon="palette" title="Colour policy">
+    The seven colour cases, with the real classifier to try any colour.
+  </NavCard>
+  <NavCard id="guide-check-and-merge--docs" icon="terminal" title="Check and merge">
+    Every rule broken once, and what merge does with added, changed and stale tokens.
+  </NavCard>
+  <NavCard id="try-it-fragment-lab--docs" icon="spark" title="Fragment lab">
+    Write a fragment and run check and merge on it, right in the browser.
+  </NavCard>
+</Cards>
+
+<Callout kind="tip" title="Everything here is live">
+  The demos on these pages call the repository’s own scripts — `validate`, `classify`, `apply` —
+  against the real `tokens.json`. When the rules change, these pages change with them.
+</Callout>

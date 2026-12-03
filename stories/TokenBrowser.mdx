@@ -1,0 +1,12 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenBrowser } from './components/TokenBrowser.jsx';
+
+<Meta title="Try it/Token browser" />
+
+# Token browser
+
+Everything in `tokens.json`, one tab per collection. References are followed down to their final
+value, so every colour shows its swatch. Tokens with an open `TODO:` question are marked; hover a
+row to read it.
+
+<TokenBrowser />

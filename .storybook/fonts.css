@@ -1,0 +1,4 @@
+/* Public distribution: use installed system fonts; no font binaries are bundled. */
+:root {
+  --primitive-typography-font-family-base: Arial, Helvetica, sans-serif;
+}

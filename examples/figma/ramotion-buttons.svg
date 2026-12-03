@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="568" viewBox="0 0 1120 568">
+<rect width="1120" height="568" rx="24" fill="white"/>
+<text x="40" y="58" font-family="Graphik, Arial, sans-serif" font-size="24" font-weight="500" fill="#171717">Button / Ramotion</text>
+<text x="40" y="86" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#414141">Design system 1.5.0 · md / 32 px · Graphik</text>
+<text x="238" y="140" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#414141">Default</text>
+<text x="414" y="140" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#414141">Hover</text>
+<text x="590" y="140" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#414141">Pressed</text>
+<text x="766" y="140" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#414141">Focus</text>
+<text x="942" y="140" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#414141">Disabled</text>
+<text x="40" y="197" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#171717">primary</text>
+<g id="variant=primary, size=md, state=default">
+<g opacity="1"><rect x="238" y="176" width="112" height="32" rx="16.0" fill="#262626"/>
+<text x="294" y="197" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary, size=md, state=hover">
+<g opacity="1"><rect x="414" y="176" width="112" height="32" rx="16.0" fill="#414141"/>
+<text x="470" y="197" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary, size=md, state=pressed">
+<g opacity="1"><rect x="590" y="176" width="112" height="32" rx="16.0" fill="#171717"/>
+<text x="646" y="197" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary, size=md, state=focus">
+<rect x="765" y="175" width="114" height="34" rx="17" fill="none" stroke="#00b89f" stroke-width="2"/>
+<g opacity="1"><rect x="766" y="176" width="112" height="32" rx="16.0" fill="#262626"/>
+<text x="822" y="197" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary, size=md, state=disabled">
+<g opacity="0.5"><rect x="942" y="176" width="112" height="32" rx="16.0" fill="#262626"/>
+<text x="998" y="197" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<text x="40" y="277" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#171717">primary-blue</text>
+<g id="variant=primary-blue, size=md, state=default">
+<g opacity="1"><rect x="238" y="256" width="112" height="32" rx="16.0" fill="#2f77ea"/>
+<text x="294" y="277" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary-blue, size=md, state=hover">
+<g opacity="1"><rect x="414" y="256" width="112" height="32" rx="16.0" fill="#549bf0"/>
+<text x="470" y="277" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary-blue, size=md, state=pressed">
+<g opacity="1"><rect x="590" y="256" width="112" height="32" rx="16.0" fill="#1658e8"/>
+<text x="646" y="277" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary-blue, size=md, state=focus">
+<rect x="765" y="255" width="114" height="34" rx="17" fill="none" stroke="#00b89f" stroke-width="2"/>
+<g opacity="1"><rect x="766" y="256" width="112" height="32" rx="16.0" fill="#2f77ea"/>
+<text x="822" y="277" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<g id="variant=primary-blue, size=md, state=disabled">
+<g opacity="0.5"><rect x="942" y="256" width="112" height="32" rx="16.0" fill="#2f77ea"/>
+<text x="998" y="277" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#fafafa">Continue</text></g></g>
+<text x="40" y="357" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#171717">secondary</text>
+<g id="variant=secondary, size=md, state=default">
+<g opacity="1"><rect x="238" y="336" width="112" height="32" rx="16.0" fill="#f2f2f2"/>
+<text x="294" y="357" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=secondary, size=md, state=hover">
+<g opacity="1"><rect x="414" y="336" width="112" height="32" rx="16.0" fill="#e8e8e8"/>
+<text x="470" y="357" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=secondary, size=md, state=pressed">
+<g opacity="1"><rect x="590" y="336" width="112" height="32" rx="16.0" fill="#d8d8d8"/>
+<text x="646" y="357" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=secondary, size=md, state=focus">
+<rect x="765" y="335" width="114" height="34" rx="17" fill="none" stroke="#00b89f" stroke-width="2"/>
+<g opacity="1"><rect x="766" y="336" width="112" height="32" rx="16.0" fill="#f2f2f2"/>
+<text x="822" y="357" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=secondary, size=md, state=disabled">
+<g opacity="0.5"><rect x="942" y="336" width="112" height="32" rx="16.0" fill="#f2f2f2"/>
+<text x="998" y="357" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<text x="40" y="437" font-family="Graphik, Arial, sans-serif" font-size="13" font-weight="400" fill="#171717">ghost</text>
+<g id="variant=ghost, size=md, state=default">
+<g opacity="1"><rect x="238" y="416" width="112" height="32" rx="16.0" fill="none"/>
+<text x="294" y="437" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=ghost, size=md, state=hover">
+<g opacity="1"><rect x="414" y="416" width="112" height="32" rx="16.0" fill="#e8e8e8"/>
+<text x="470" y="437" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=ghost, size=md, state=pressed">
+<g opacity="1"><rect x="590" y="416" width="112" height="32" rx="16.0" fill="#d8d8d8"/>
+<text x="646" y="437" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=ghost, size=md, state=focus">
+<rect x="765" y="415" width="114" height="34" rx="17" fill="none" stroke="#00b89f" stroke-width="2"/>
+<g opacity="1"><rect x="766" y="416" width="112" height="32" rx="16.0" fill="none"/>
+<text x="822" y="437" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<g id="variant=ghost, size=md, state=disabled">
+<g opacity="0.5"><rect x="942" y="416" width="112" height="32" rx="16.0" fill="none"/>
+<text x="998" y="437" text-anchor="middle" font-family="Graphik, Arial, sans-serif" font-size="13" fill="#171717">Continue</text></g></g>
+<text x="40" y="536" font-family="Graphik, Arial, sans-serif" font-size="12" font-weight="400" fill="#787878">Editable SVG study · fixed-width samples · import into Figma</text>
+</svg>

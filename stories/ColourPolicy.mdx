@@ -1,0 +1,79 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ColourClassifier } from './components/ColourClassifier.jsx';
+import { Callout, Json } from './components/shared.jsx';
+
+<Meta title="Guide/Colour policy" />
+
+# Colour policy
+
+A component colour **always references a semantic role** — never a primitive, never a hex code.
+Which role? That is not decided by eye: every colour from the SVG goes through the classifier.
+
+```bash
+npm run color -- "#0083C9" "#F2F2F2"
+npm run color -- "#F2F2F2" --role=semantic.background.hover   # the role expected by meaning
+npm run color -- "#0A0A0A" --role=semantic.text.strong        # names a role that does not exist yet
+```
+
+Only hex is accepted — `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, the forms an SVG export contains.
+Anything else is refused with an error and exit code 1.
+
+## Try the classifier
+
+This is `scripts/color.mjs` running against the real `tokens.json`. Pick a case or type any colour;
+the questions on the left are the ones the classifier asks, in its order.
+
+<ColourClassifier />
+
+## The seven cases
+
+| Case | What it is | What to write | Blocks merge |
+| --- | --- | --- | --- |
+| **0** | `#9747FF` — Figma’s section frame | nothing, ignore it | — |
+| **A** | exact palette match, a semantic role covers it | that role; several → pick by meaning | no |
+| **A2** | exact match, but the role expected by meaning points at another colour | the role that matches **by colour** + `TODO` | no |
+| **C** | within ΔE 0.02 of a palette colour that has a role | that role + `TODO` with the original hex | no |
+| **B** | exact palette match, no semantic role covers it | the role it **should** have + `TODO` | **yes** |
+| **C** | within ΔE 0.02 of a palette colour with no role | the role it should have + `TODO` | **yes** |
+| **D** | translucent | the role it should have + `TODO`; needs a primitive with alpha too | **yes** |
+| **E** | no palette colour within ΔE 0.02 | the role it should have + `TODO`; needs a primitive too | **yes** |
+
+<Callout kind="info" title="Why OKLab and ΔE 0.02">
+  Colours are compared in OKLab, where the same distance means the same visible difference
+  anywhere in the colour space. Below 0.02 two colours are the same one, nudged by a round-trip
+  through Figma’s export. The threshold is `SNAP` in `scripts/color.mjs`.
+</Callout>
+
+## Colour accuracy beats naming (A2)
+
+When the mockup uses a shade that a role of **another** meaning covers, the reference follows the
+**colour**, so the component does not change its look. The conflict is not resolved silently —
+it is written down:
+
+<Json>{`"background": {
+  "type": "color",
+  "value": "{semantic.background.secondary}",
+  "description": "TODO: case A2 - reads as background.hover, but that points at neutral.200 while the mockup uses neutral.100"
+}`}</Json>
+
+## When no role covers the colour
+
+The token is **still written** — pointing at the role the colour should have, named by its
+meaning. That role does not exist yet, so check reports it and merge refuses. The classifier prints
+the JSON to add:
+
+1. the fragment references the missing role, the report lists it with the JSON;
+2. a designer adds the role (and, for D and E, the primitive) in Figma;
+3. `tokens.json` is re-exported;
+4. check passes, and the same fragment merges unchanged.
+
+<Callout kind="warning" title="Never work around a missing role">
+  Referencing a primitive “for now” or writing the hex code are both errors. Dropping the token is
+  worse: it vanishes silently and the Figma component keeps an unbound colour.
+</Callout>
+
+## Open questions live in the token
+
+A `TODO:` note is the token’s own `description`, so it travels into Figma’s variables panel and
+check lists every one. Notes never block a merge on their own — missing roles do. A colour in
+case A gets no note at all, and when a later extraction drops a note, merge removes it.

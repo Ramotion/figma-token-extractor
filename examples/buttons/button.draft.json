@@ -1,0 +1,116 @@
+{
+  "button": {
+    "background": {
+      "type": "color",
+      "value": "{semantic.background.neutral}"
+    },
+    "text-color": {
+      "type": "color",
+      "value": "{semantic.text_inverse.primary}"
+    },
+    "height": {
+      "type": "dimension",
+      "value": "{primitive.size.32}"
+    },
+    "padding-x": {
+      "type": "dimension",
+      "value": "{primitive.spacing.32}",
+      "description": "TODO: padding inferred from the 112x32 bounding box - text is outlined; ink sits 29.1px / 29.0px from the edges, spacing has 24 and 32; tokens.json has 12, so the 112px width may be a fixed width rather than padding"
+    },
+    "radius": {
+      "type": "dimension",
+      "value": "{primitive.radius.full}"
+    },
+    "hover": {
+      "background": {
+        "type": "color",
+        "value": "{semantic.background.neutral-hover}"
+      }
+    },
+    "pressed": {
+      "background": {
+        "type": "color",
+        "value": "{semantic.background.neutral-active}"
+      }
+    },
+    "focus": {
+      "border-color": {
+        "type": "color",
+        "value": "{semantic.border.focus}"
+      },
+      "border-size": {
+        "type": "dimension",
+        "value": "{primitive.border-weight.2}"
+      }
+    },
+    "disabled": {
+      "opacity": {
+        "type": "dimension",
+        "value": "{primitive.opacity.50}"
+      }
+    },
+    "primary-blue": {
+      "background": {
+        "type": "color",
+        "value": "{semantic.background.brand}"
+      },
+      "hover": {
+        "background": {
+          "type": "color",
+          "value": "{semantic.background.brand-hover}"
+        }
+      },
+      "pressed": {
+        "background": {
+          "type": "color",
+          "value": "{semantic.background.brand-active}"
+        }
+      }
+    },
+    "secondary": {
+      "background": {
+        "type": "color",
+        "value": "{semantic.background.secondary}"
+      },
+      "text-color": {
+        "type": "color",
+        "value": "{semantic.text.primary}"
+      },
+      "hover": {
+        "background": {
+          "type": "color",
+          "value": "{semantic.background.hover}"
+        }
+      },
+      "pressed": {
+        "background": {
+          "type": "color",
+          "value": "{semantic.background.quaternary}"
+        }
+      }
+    },
+    "ghost": {
+      "background": {
+        "type": "color",
+        "value": "{semantic.background.transparent}",
+        "description": "TODO: case D - the mockup has no fill (#00000000), no semantic role covers it; without it ghost inherits background.neutral from the root"
+      },
+      "text-color": {
+        "type": "color",
+        "value": "{semantic.text.primary}"
+      },
+      "hover": {
+        "background": {
+          "type": "color",
+          "value": "{semantic.background.hover}"
+        }
+      },
+      "pressed": {
+        "background": {
+          "type": "color",
+          "value": "{semantic.background.quaternary}"
+        }
+      }
+    }
+  }
+}

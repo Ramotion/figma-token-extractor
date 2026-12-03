@@ -1,0 +1,56 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Pipeline } from './components/Pipeline.jsx';
+import { WorkedExample } from './components/WorkedExample.jsx';
+import { Callout, DocLink } from './components/shared.jsx';
+
+<Meta title="Guide/How it works" />
+
+# How it works
+
+## The pipeline
+
+Eight stops, from a component in Figma to variables in Figma. Watch it play, or click a dot. Step 6
+is the important one: when the system lacks a colour, the pipeline goes **back to Figma** instead
+of working around it.
+
+<Pipeline />
+
+Two ideas carry the whole design:
+
+**The model never edits `tokens.json`.** It writes a small fragment for one component — easy to
+review as a diff — and a deterministic script validates and merges it. A model editing a large
+source of truth directly is a bad trade.
+
+**A missing role blocks instead of being worked around.** When no semantic role covers a colour,
+the token still references the role it *should* have, like `{semantic.text.strong}`. That
+reference does not resolve, so check fails and merge refuses — until a designer adds the role in
+Figma. Then the very same fragment merges, unchanged.
+
+## The worked example, live
+
+`examples/tabs.svg` is a real four-variant export of a Tab component. Step through what happens to
+it. Every result below is computed by the scripts against the real `tokens.json` — including the
+moment it gets blocked, and what changes once the roles exist.
+
+<WorkedExample />
+
+<Callout kind="info" title="What the example really shows">
+  The tokens were the easy part. The run surfaced four things hand-written tokens had missed: two
+  colours no role covers, an accent in `sky.600` while the brand colour is `blue.500`, a hover
+  background that contradicts `background.hover`, and a shadow the palette cannot express. Each of
+  them now stops the component until someone decides.
+</Callout>
+
+## Who does what
+
+| Step | Who | Can it change tokens.json? |
+| --- | --- | --- |
+| Export the SVG, export tokens.json | designer, in Figma | — |
+| `/tokens` | the model | no — it writes `generated/` only |
+| `npm run check` | script | no — the fragment is applied virtually |
+| Add missing roles | designer, in Figma | via a re-export |
+| `npm run merge` | a person runs the script | **yes**, and only when check is clean |
+| Import | token-importer, in Figma | — |
+
+See <DocLink id="guide-check-and-merge--docs">Check and merge</DocLink> for every rule and what
+merge reports.

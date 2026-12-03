@@ -1,0 +1,18 @@
+:root {
+  --atoms-checkbox-gap: var(--primitive-spacing-8);
+  --atoms-checkbox-content-gap: var(--primitive-spacing-4);
+  --atoms-checkbox-size: var(--primitive-size-20);
+  --atoms-checkbox-radius: var(--primitive-radius-6);
+  --atoms-checkbox-border-size: var(--primitive-border-weight-2);
+  --atoms-checkbox-border-color: var(--semantic-border-brand);
+  --atoms-checkbox-icon-color: var(--semantic-icon-on-brand);
+  --atoms-checkbox-label-color: var(--semantic-text-primary);
+  --atoms-checkbox-description-color: var(--semantic-text-secondary);
+  --atoms-checkbox-hover-border-color: var(--semantic-border-brand-hover);
+  --atoms-checkbox-checked-background: var(--semantic-background-brand);
+  --atoms-checkbox-checked-hover-background: var(--semantic-background-brand-hover);
+  --atoms-checkbox-focus-border-color: var(--semantic-border-focus);
+  --atoms-checkbox-focus-border-size: var(--primitive-border-weight-2);
+  --atoms-checkbox-focus-offset: var(--primitive-spacing-2);
+  --atoms-checkbox-disabled-opacity: var(--primitive-opacity-40);
+}

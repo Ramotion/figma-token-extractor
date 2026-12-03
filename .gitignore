@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+.npm/
+*.tgz
+
+# Storybook build output — regenerate with `npm run build-storybook`
+storybook-static/
+
+# Working directories: SVG exports in, generated fragments out.
+# Both are scratch space — only the .gitkeep keeps the folder in the tree.
+input/*
+!input/.gitkeep
+generated/*
+!generated/.gitkeep
+
+# Local Claude Code state: permissions and settings are per-machine.
+# The shared parts (.claude/commands) stay under version control.
+.claude/settings.local.json
+.claude/*.local.json
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+.npmrc
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+tmp/
+.cache/
+*.tmp
+*.bak
+*~
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-*
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Secure tool baseline: key material and security scan reports
+*.p12
+*.pfx
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+gitleaks-report.json
+gitleaks-findings.json
+osv-scanner-results.json
+gl-*-report.json
+*.sarif
+
+# Publication archives
+dist/

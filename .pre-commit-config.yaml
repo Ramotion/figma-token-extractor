@@ -1,0 +1,21 @@
+repos:
+  - repo: local
+    hooks:
+      - id: require-local-tools
+        name: Verify required local pre-commit tools
+        entry: python scripts/pre-commit/require_local_tools.py
+        language: python
+        pass_filenames: false
+      - id: gitleaks
+        name: Detect hardcoded secrets
+        entry: gitleaks git --pre-commit --staged --redact --verbose
+        language: system
+        pass_filenames: false
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json

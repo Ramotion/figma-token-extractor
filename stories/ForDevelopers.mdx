@@ -1,0 +1,51 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Callout } from './components/shared.jsx';
+
+<Meta title="Reference/For developers" />
+
+# For developers
+
+## How the docs run the scripts
+
+The pages import `scripts/*.mjs` directly. Each script exports pure functions — `validate`,
+`classify`, `index`, `apply`, `stale`, `prune` — and keeps its command-line part behind a guard:
+
+```js
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  // read tokens.json, print, exit
+}
+```
+
+`.storybook/main.js` makes that guard false in the browser: `process.argv` is defined as `[]`, and
+`node:fs` resolves to `.storybook/node-fs.js`, a stub that throws if it is ever called. No script
+is changed for the docs.
+
+`stories/data.js` loads `tokens.json`, `examples/tab.json` and `examples/tabs.svg`, so every widget
+works on the real files.
+
+<Callout kind="warning" title="Keep the guard">
+  A new script whose exported functions should appear in the docs must keep its file access inside
+  that guard. Reading a file at the top level would hit the stub and break the page.
+</Callout>
+
+## Layout
+
+```
+.storybook/
+  main.js                  stories, the node:fs stub and the empty argv
+  node-fs.js               the stub
+  preview.jsx, manager.js, theme.js
+stories/
+  data.js                  the real files, plus the worked example's proposal
+  components/              widgets and docs.css
+  *.mdx                    the pages
+```
+
+## Keeping the docs in sync
+
+- The colour samples, rule cases and presets are inputs; every output on the pages is computed.
+  If a script changes behaviour, the pages show it at once.
+- The prose follows `docs/token-rules.md` and `README.md`. When a rule changes there, update the
+  matching page: Token architecture (§1, §3, §4, §5), Colour policy (§6), Check and merge (§7).
+- The vocabulary tables (states, variants, sizes) are written out in Token architecture; the path
+  explorer itself uses `kindOf` from `scripts/lib.mjs`.

@@ -1,0 +1,67 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { RulesGallery } from './components/RulesGallery.jsx';
+import { Callout, DocLink } from './components/shared.jsx';
+
+<Meta title="Guide/Check and merge" />
+
+# Check and merge
+
+```bash
+npm run check                                   # the whole tokens.json
+npm run check -- generated/atoms/tab.json       # a fragment, applied virtually
+npm run merge -- generated/atoms/tab.json --dry # what merge would do
+```
+
+## What check prints
+
+| List | Meaning | Blocks merge |
+| --- | --- | --- |
+| **Errors** | a rule is broken | yes |
+| **Missing semantic roles** | a subset of the errors: roles to add in Figma, with the tokens waiting for each | yes |
+| **Open questions** | every `TODO:` note | no |
+
+A fragment is checked **inside its layer** — `generated/molecules/card.json` is checked as
+`molecules.card` — and against everything it references in `tokens.json`. It may write only that
+layer: never `primitive` or `semantic`, never another layer. The file on disk is
+never modified. Check exits with code 1 on any error, so CI fails too.
+
+## Every rule, broken once
+
+Each case below is a tiny fragment run through the real validator when the page loads. The red
+lines are its actual output.
+
+<RulesGallery />
+
+Also errors, mostly for `tokens.json` itself: a `semantic` token that is not a colour, does not
+reference `primitive.color` or is not named `group/token`; a `primitive` that is a reference or a
+fractional pixel value; a collection other than the five; a broken reference, a type mismatch or a
+cycle; and, in a fragment, an **empty** description.
+
+## What merge does
+
+Merge validates again. On any error it writes nothing and lists the missing roles. Otherwise it
+applies the fragment and reports:
+
+| Result | Meaning |
+| --- | --- |
+| **Added** | tokens the component did not have |
+| **Changed** | tokens whose value changed — shown as before → after |
+| **Stale** | tokens the component still has in `tokens.json`, but not in the fragment |
+| **Unchanged** | everything else, counted |
+
+- **A fragment describes its component completely.** So a token missing from it — a state
+  removed in Figma, say — is **stale**. `--prune` deletes stale tokens; without it they stay.
+  Check in Figma that they are really gone before pruning.
+- **Fields the fragment does not carry survive** — a description a person wrote in Figma, a
+  `blendMode`.
+- **A resolved `TODO` disappears.** When the fragment no longer carries a `TODO:` note, merge
+  removes the old one from `tokens.json`. Other descriptions are never touched.
+- **Key order is kept**; new keys are appended.
+- **Other components are never touched** — merge reads only the fragment’s components.
+
+<Callout kind="warning" title="Then delete in Figma, then import">
+  token-importer only adds variables. When merge reports **changed** or pruned tokens, delete those
+  variables in Figma first — otherwise they keep their old values there.
+</Callout>
+
+Try both commands on any fragment in the <DocLink id="try-it-fragment-lab--docs">Fragment lab</DocLink>.

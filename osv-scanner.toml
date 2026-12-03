@@ -1,0 +1,8 @@
+# Keep this file intentionally small. Add ignored vulnerabilities only after
+# confirming that the finding is not exploitable for a specific tool.
+#
+# Example:
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-yyyy-zzzz"
+# reason = "False positive for this tool; approved in internal issue SEC-123."
+# ignoreUntil = 2026-12-31

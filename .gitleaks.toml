@@ -1,0 +1,7 @@
+title = "Internal tools template Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Add allowlists only when a finding is confirmed as a false positive.
+# Each exception must include a reason and a link to the approving issue or MR.

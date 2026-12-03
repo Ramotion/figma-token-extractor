@@ -1,0 +1,43 @@
+{
+  "tab": {
+    "padding-x": { "type": "dimension", "value": "{primitive.spacing.16}" },
+    "padding-y": { "type": "dimension", "value": "{primitive.spacing.8}" },
+    "radius": { "type": "dimension", "value": "{primitive.radius.4}" },
+    "text-color": {
+      "type": "color",
+      "value": "{semantic.text.strong}",
+      "description": "TODO: case B - #0A0A0A is primitive.color.neutral.950, no semantic role covers it; text.primary points at neutral.900"
+    },
+    "hover": {
+      "background": {
+        "type": "color",
+        "value": "{semantic.background.secondary}",
+        "description": "TODO: case A2 - reads as background.hover, but that points at neutral.200 while the mockup uses neutral.100"
+      },
+      "shadow-x": { "type": "dimension", "value": "{primitive.effect.4}" },
+      "shadow-y": { "type": "dimension", "value": "{primitive.effect.4}" },
+      "shadow-blur": { "type": "dimension", "value": "{primitive.effect.8}" },
+      "shadow-color": {
+        "type": "color",
+        "value": "{semantic.shadow.subtle}",
+        "description": "TODO: case D - #0000000a, black at 4%; the palette holds no translucent colors"
+      }
+    },
+    "active": {
+      "background": { "type": "color", "value": "{semantic.background.primary}" },
+      "text-color": {
+        "type": "color",
+        "value": "{semantic.text.accent}",
+        "description": "TODO: case B - #0083C9 is primitive.color.sky.600, no semantic role covers it; the brand color is blue.500"
+      },
+      "hover": {
+        "border-color": {
+          "type": "color",
+          "value": "{semantic.border.accent}",
+          "description": "TODO: case B - see active.text-color"
+        },
+        "border-size": { "type": "dimension", "value": "{primitive.border-weight.1}" }
+      }
+    }
+  }
+}

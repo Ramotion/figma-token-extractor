@@ -1,0 +1,87 @@
+@import './tokens.css';
+
+.checkbox {
+  display: inline-flex;
+  gap: var(--atoms-checkbox-gap);
+  align-items: center;
+  cursor: pointer;
+
+  &_with-description {
+    align-items: flex-start;
+  }
+
+  &_disabled {
+    opacity: calc(var(--atoms-checkbox-disabled-opacity) / 100);
+    cursor: not-allowed;
+  }
+}
+
+.checkbox__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.checkbox__box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--atoms-checkbox-size);
+  height: var(--atoms-checkbox-size);
+  color: var(--atoms-checkbox-icon-color);
+  background-color: var(--checkbox-background, transparent);
+  border:
+    var(--atoms-checkbox-border-size)
+    solid
+    var(--checkbox-border-color, var(--atoms-checkbox-border-color));
+  border-radius: var(--atoms-checkbox-radius);
+  transition:
+    background-color var(--primitive-duration-fast, 150ms) var(--primitive-easing-standard, ease),
+    border-color var(--primitive-duration-fast, 150ms) var(--primitive-easing-standard, ease);
+
+  .checkbox:hover:not(.checkbox_disabled) & {
+    --checkbox-border-color: var(--atoms-checkbox-hover-border-color);
+    --checkbox-background: var(--checkbox-hover-background, transparent);
+  }
+
+  .checkbox__input:is(:checked, :indeterminate) + & {
+    --checkbox-background: var(--atoms-checkbox-checked-background);
+    --checkbox-hover-background: var(--atoms-checkbox-checked-hover-background);
+  }
+
+  .checkbox__input:focus-visible + & {
+    outline: var(--atoms-checkbox-focus-border-size) solid var(--atoms-checkbox-focus-border-color);
+    outline-offset: var(--atoms-checkbox-focus-offset);
+  }
+}
+
+.checkbox__mark {
+  opacity: 0;
+  transition: opacity var(--primitive-duration-fast, 150ms) var(--primitive-easing-standard, ease);
+
+  .checkbox__input:is(:checked, :indeterminate) + .checkbox__box & {
+    opacity: 1;
+  }
+}
+
+.checkbox__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--atoms-checkbox-content-gap);
+}
+
+.checkbox__label {
+  color: var(--atoms-checkbox-label-color);
+}
+
+.checkbox__description {
+  color: var(--atoms-checkbox-description-color);
+}
