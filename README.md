@@ -1,369 +1,358 @@
-# Token Extractor
+# Figma Token Extractor
 
-A Claude Code workflow for drafting component tokens from Figma SVG exports, with
-color classification, architecture validation, and merge previews.
+[![Verify workflow status on main][ci-badge]][ci]
+[![ISC license][license-badge]](LICENSE)
 
-**Experimental · Designer review required · Not a Figma plugin or MCP server**
+Turning a Figma component into design tokens means translating visual properties into
+the design system's existing color roles and size scales, then tracking what changes
+across variants and states. Doing that by hand is repetitive, and a missing color role
+can be easy to overlook.
 
-![Ramotion button variants and states used as the extraction input](docs/images/ramotion-buttons.png)
+Figma Token Extractor uses Claude Code to draft a reviewable JSON fragment from a Figma
+SVG export. Designers can see where a draft needs a decision, and design system engineers
+can validate references and preview changes to `tokens.json` before applying them.
+Extraction is experimental and requires human review.
 
-Export a component from Figma, ask Claude Code to draft a JSON fragment, then check its
-references and naming against your token system before merging. The scripts validate the
-JSON; they do not verify that Claude measured every property correctly.
+- **Draft one component at a time.** Keep the base values at the root and record differences
+  for variants, sizes, and states in the fragment.
+- **Find gaps in your color roles.** Compare SVG colors with the current palette and see
+  which semantic roles match or need to be added.
+- **Review changes before merging.** Check token names, types, and references, then preview
+  additions, updates, and existing tokens omitted from the draft.
 
-## Try the validator first
+## Table of contents
 
-With Node.js 22.12+ installed, run these commands from the repository root:
+- [Quick start](#quick-start)
+- [Figma export and import](#figma-export-and-import)
+- [Review and troubleshoot a draft](#review-and-troubleshoot-a-draft)
+- [Token architecture](#token-architecture)
+- [Color policy](#color-policy)
+- [Command reference](#command-reference)
+- [Storybook](#storybook)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Quick start
+
+Use **Node.js 20+** for the CLI and tests. The CLI runs without installing npm dependencies.
+To draft tokens, open the repository in **Claude Code** with access to Opus. The project
+command specifies `model: opus`. The [Variables exporter and importer](#figma-export-and-import)
+are separate Figma plugins.
+
+### 1. Prepare the inputs
+
+The commands below assume an atom named `status-tag`. Use a component whose colors already
+have semantic roles to follow the successful path.
+
+1. Make sure the root `tokens.json` matches your design system in Figma. Refresh it using
+   the [Variables export settings](#refresh-tokensjson) when the Figma variables change.
+2. [Export the component and its variants as SVG](#export-a-component) and save your export
+   as `input/atoms/status-tag.svg`.
+
+Run the base validation from the repository root.
 
 ```bash
-npm test
 npm run check
-npm run check -- examples/tab.json
 ```
 
-The last command intentionally exits with four missing-role errors. This is a worked
-example of a blocked fragment, not a broken installation. No dependency installation
-is needed for these CLI scripts.
+### 2. Draft the fragment
 
-For extraction, open this folder in Claude Code and invoke the project command:
+Start Claude Code from the repository root.
 
 ```bash
 claude
 ```
 
-Then, **inside Claude Code** (not your terminal shell):
+Run the project command **inside Claude Code**.
 
 ```text
-/tokens examples/tabs.svg
+/tokens input/atoms/status-tag.svg status-tag
 ```
 
-The project recommends Opus. Review the generated fragment and report before merging.
-Claude Code access is required for extraction; the CLI validation scripts work independently.
+The [command](.claude/commands/tokens.md) directs Claude to read the token rules, classify
+colors, compare variants, write `generated/atoms/status-tag.json`, and run the validator.
+It stops after reporting the draft changes, missing roles or primitives, open questions, and
+details the SVG could not supply, such as the Figma text style. The merge is a separate step
+you run after review.
 
-## What a run surfaces
+For example, a component fill of `#F2F2F2` that uses `semantic.background.secondary` can
+produce this entry in the fragment. The file wraps the tokens in the component name.
 
-![Validation of a generated button fragment: one missing semantic role and two open questions](docs/images/button-validation.png)
-
-This button run produced 21 draft tokens and was blocked by a proposed transparent
-background role. It also inferred 32px horizontal padding from a fixed-width illustration,
-while the source component uses 12px. That inference needs correction, even though the
-reference itself is valid. The proposed ghost background role depends on the consumer
-implementation: the existing CSS component sets transparency explicitly in code.
-
-The screenshot documents an experimental run, not an approved replacement for the button
-tokens. The illustration uses fixed-width samples and is not a native Figma component set.
-
-## Limitations
-
-- Extraction depends on model interpretation and may miss variants, properties, or geometry.
-- Outlined text loses typography information. Visible distance to glyphs does not prove padding.
-- SVG does not preserve Auto Layout rules or all component behavior. State inheritance needs review.
-- Validation checks structure, types, references, and scales, not visual fidelity or completeness.
-- The included token architecture is specific to this design system; adapt it for another system.
-- A partial component export is not a complete replacement: do not use `--prune` without reviewing stale tokens.
-
-## Project overview
-
-Component tokens — the colors, paddings and radii of a single component — are the most
-repetitive part of `tokens.json` and the easiest to get subtly wrong. This repository holds:
-
-- **the rules** a model (Opus) follows when it writes them — [`docs/token-rules.md`](docs/token-rules.md);
-- **a colour classifier** that decides which semantic role a colour from a mockup is, so
-  colours are never matched by eye;
-- **a validator** that enforces every rule of the architecture;
-- **a merge step** that refuses anything the validator rejects.
-
-The output can feed the separate `token-importer` Figma plugin, which loads `tokens.json` into
-Figma Variables. That plugin and the Design Tokens exporter are not bundled here.
-
-## The token architecture it enforces
-
-```
-atoms / molecules / organisms        one collection per level of the component hierarchy
-   │ colors              │ sizes, spacing, radius, borders, effects
-   ▼                     │
-semantic                 │           colors with a meaning: text/primary, background/brand …
-   │ primitive.color     │
-   ▼                     ▼
-primitive                            raw values: the palette and every scale
+```json
+{
+  "status-tag": {
+    "background": {
+      "type": "color",
+      "value": "{semantic.background.secondary}"
+    }
+  }
+}
 ```
 
-| Rule | Enforced as |
+### 3. Check, preview, and merge
+
+Compare the fragment and report with the original component in Figma. Check the variants,
+dimensions, and intended color roles, and resolve or confirm the open questions. Then run
+these commands from the repository root.
+
+```bash
+npm run check -- generated/atoms/status-tag.json
+npm run merge -- generated/atoms/status-tag.json --dry
+```
+
+The example entry passes validation against the included `tokens.json`. Its dry run lists
+`atoms.status-tag.background` under **Added** and leaves the file on disk untouched.
+Once the full draft passes validation and you've reviewed the preview, apply the merge.
+
+```bash
+npm run merge -- generated/atoms/status-tag.json
+```
+
+The preview labels tokens already in `tokens.json` but absent from the draft as **stale**.
+A normal merge keeps them. For a complete component export, you can explicitly remove
+stale tokens after confirming that each one was intentionally removed in Figma.
+
+```bash
+npm run merge -- generated/atoms/status-tag.json --prune
+```
+
+To bring the result back to Figma Variables, follow the [import steps](#import-into-figma).
+
+## Figma export and import
+
+### Refresh `tokens.json`
+
+The classifier uses the palette and roles in the root `tokens.json`. Refresh the file with
+the [Design Tokens plugin](https://www.figma.com/community/plugin/888356646278934516/design-tokens)
+whenever the Variables in your design system change.
+
+| File export setting | Value |
 | --- | --- |
-| `primitive` holds raw values only; pixel values are whole numbers | error |
-| `semantic` holds colors only, each referencing `primitive.color`, named `group/token` | error |
-| a component color references a `semantic` role — never a primitive, never a hex | error |
-| a component dimension references the right `primitive` scale (radius → `radius`, padding/gap → `spacing`, border-size → `border-weight`, size/width/height → `size`, shadows → `effect`) | error |
-| a component never references another component; no raw numbers | error |
-| variants, sizes and states nest in order; parts may occur at any level; sizes are their own folder | error |
-| font styling uses text styles; component line-height references its typography scale | error |
-| the only collections are `primitive`, `semantic`, `atoms`, `molecules`, `organisms` | error |
-| a generated token has no `description`, except a `TODO: ` note for an open question | error (fragments only) |
-| a fragment writes only the layer of its folder — never `primitive`, `semantic` or another layer | error (fragments only) |
+| **Include types in export** | Enable only **Figma Variables (BETA)** |
+| **Compress JSON output file** | Off |
+| **Exclude extension property** | On |
 
-The full rules, with the reasoning and the colour policy, are in
-[`docs/token-rules.md`](docs/token-rules.md). The same architecture is documented visually in
-the design system's Storybook, under **Tokens → Structure**.
+| Advanced setting | Value |
+| --- | --- |
+| **Add mode to design token name (if 2 or more modes)** | On |
+| **Add mode to design token value** | Off |
+| **Resolve same collection or same mode variable references (experimental)** | Off |
+| **Include token prefix in token names** | On, with default prefixes |
 
-## How it works
+Replace the root `tokens.json` with the export and run `npm run check`. Resolve any validation
+errors in the Figma source and export again before drafting component tokens.
 
-```
-Figma component (all variants)
-        │  export as SVG
-        ▼
-input/<layer>/<name>.svg                 layer = atoms | molecules | organisms
-        │  /tokens — the model reads the rules, classifies every colour,
-        │            diffs the variants, writes a fragment, runs check
-        ▼
-generated/<layer>/<component>.json
-        │  npm run check
-        ├──────────────► errors? ──► missing semantic role ──► designer adds it in Figma
-        │                               │                      re-export tokens.json
-        │                               └──────────────────────────────┐
-        │  no errors                                                   │
-        ▼                                                              │
-npm run merge  ──►  tokens.json  ◄─────────────────────────────────────┘
-        │
-        ▼
-token-importer plugin  ──►  Figma Variables
-```
+### Export a component
 
-**The model never edits `tokens.json`.** It writes a small fragment for one component; a
-deterministic script validates and merges it. A fragment that breaks a rule never reaches
-`tokens.json`.
+Select the component frame containing all variants. In Figma's **Export** panel, choose
+**SVG** and use these settings.
 
-**A missing semantic role blocks the merge.** When a colour in the mockup is covered by no
-semantic role, the token is written anyway — referencing the role it *should* have, e.g.
-`{semantic.text.strong}`. That reference does not resolve yet, so `check` fails and `merge`
-refuses. The classifier and the report give the exact JSON to add in Figma; once the role is
-there and `tokens.json` is re-exported, the same fragment merges unchanged. Nothing is ever
-worked around with a primitive reference or a hex literal.
+| SVG setting | Value |
+| --- | --- |
+| **Ignore overlapping layers** | On |
+| **Include bounding box** | On |
+| **Include "id" attribute** | On |
+| **Outline text** | Off |
 
-## Documentation
+Save the SVG under `input/atoms/`, `input/molecules/`, or `input/organisms/`. The folder
+determines the fragment's layer under `generated/`. An export directly in `input/` defaults
+to `atoms`. With no file argument, `/tokens` looks for the newest SVG under `input/`.
+With no component name, it uses the filename as a starting point, for example `tabs.svg`
+becomes `tab`.
 
-A visual guide lives in Storybook: the pipeline and the worked example animated step by step, the
-architecture, the colour classifier with its decision path, every rule broken once, a fragment lab
-and a token browser. Every result on its pages is computed by the scripts against `tokens.json`.
+### Import into Figma
 
-```bash
-npm install
-npm run storybook        # http://localhost:6007
-npm run build-storybook  # static site in storybook-static/
-```
+Load the merged `tokens.json` using the separate `token-importer` plugin. It only adds
+Variables. To apply changes or removals, first delete the affected Variables in Figma,
+then import the merged file.
 
-## Requirements
+## Review and troubleshoot a draft
 
-Node 22.12 or newer is recommended for the complete project (including Storybook).
-The CLI scripts support Node 20+. The scripts have no dependencies — `npm install` is only needed for the
-documentation. Claude Code, with the **Opus** model — `/tokens` pins it in its own frontmatter
-(`model: opus`).
+### What to review in Figma
 
-## Step by step
+- **Variants and states.** Compare the draft with the full component set. Claude may miss
+  properties or variants, and the SVG shows rendered states without the underlying
+  inheritance and interaction rules.
+- **Spacing and layout.** Verify padding and sizing in Figma. SVG geometry lacks Auto Layout
+  rules, and the distance from a glyph to the frame is an unreliable measure of padding.
+- **Typography.** Outlining text removes font information. Even with live text, confirm the
+  named Figma text style in the source.
+- **Validation results.** A passing check confirms the rules implemented by the validator,
+  including token structure, types, references, and scales. Review visual fidelity,
+  intended semantics, and variant coverage in Figma before merging.
 
-### 1. Refresh `tokens.json`
+The [token rules](docs/token-rules.md) and validator reflect this design system's architecture.
+Using the workflow with another system may require adapting both.
 
-The classifier compares colours against the palette and roles in `tokens.json`, so it must match
-Figma. `tokens.json` is the same export the design-system repository uses; refresh it whenever
-the design system changed in Figma.
+### Missing semantic roles
 
-Run the **[Design Tokens](https://figma.com/community/plugin/888356646278934516/design-tokens)**
-plugin on the design-system file, with:
+The validator reports **errors**, the subset involving **missing semantic roles** and their
+dependent tokens, and **open questions** recorded as `TODO` notes. It exits with a nonzero
+status on errors, and the merge script rejects fragments with validation errors. Review any
+open questions even when the check passes.
 
-**File export settings**
-- **Include types in export** — only **Figma Variables (BETA)** checked. Everything else
-  (Colors, Typography, Borders, Sizes, Opacity, Gradients, Effects, Breakpoints, Spacing,
-  Font Styles, Grids, Radii, Motion) unchecked.
-- **Compress JSON output file** off.
-- **Exclude extension property** on.
+When a color has no matching role, the draft can reference the intended role, such as
+`{semantic.text.strong}`. The classifier and extraction report can propose JSON for the
+role and any needed primitive. Confirm the proposal in Figma, add the approved Variables,
+[re-export `tokens.json`](#refresh-tokensjson), and check the draft again. If the design
+itself needs a correction, update the component and extract from a fresh SVG.
 
-**Advanced settings**
-- **Add mode to design token name (if 2 or more modes)** on.
-- **Add mode to design token value** off.
-- **Resolve same collection or same mode variable references (experimental)** off.
-- **Include token prefix in token names** on, prefixes left at their defaults.
+### Worked examples
 
-Replace `tokens.json` with the result and run `npm run check` — it must be clean. If it is not,
-the problems are in Figma: fix them there and export again.
-
-### 2. Export the component
-
-In the Figma file, select the component frame with **every variant**, then in Figma's own
-**Export** panel:
-
-- format **SVG**
-- **Ignore overlapping layers** on
-- **Include bounding box** on
-- **Include "id" attribute** on
-- **Outline text** off
-
-Save it to the folder of its layer: `input/atoms/`, `input/molecules/` or `input/organisms/`.
-That folder decides where the tokens land. An SVG saved directly in `input/` is an atom.
-
-### 3. Extract
+**Tabs.** The [four-variant SVG](examples/tabs.svg) and [draft fragment](examples/tab.json)
+show how variant differences become tokens. The [worked example](examples/README.md)
+walks through color classification, decoded shadow geometry, and the steps to resolve the
+four missing roles. To repeat the extraction, run `/tokens examples/tabs.svg` inside Claude
+Code. To see the expected validation error without Claude Code, run the checked-in draft.
 
 ```bash
-claude                          # from the repository root
-/tokens input/atoms/tabs.svg    # writes generated/atoms/tab.json and prints a report
+npm run check -- examples/tab.json
 ```
 
-The model reads the rules, classifies every colour with `npm run color`, diffs the variants,
-writes the fragment and runs `npm run check` on it. The report has four parts: what was added,
-what is **blocked** (missing semantic roles, with the JSON for Figma), open questions (`TODO`
-notes) and what the SVG did not carry (outlined text, the text style to use).
+**Buttons.** This [experimental run](examples/buttons/README.md) drafted 21 tokens from a
+fixed-width illustration. Claude inferred 32px horizontal padding, while the source
+component uses 12px. The missing `semantic.background.transparent` role blocks the merge.
+The existing ghost Button sets transparency in CSS, so the role proposal depends on how
+the consuming component handles inheritance. The illustration only shows medium text
+buttons, so the draft omits other sizes, icons, and loading states.
 
-### 4. Unblock, if needed
-
-If the report lists missing semantic roles, add them in Figma (the JSON says exactly what and
-where), re-export `tokens.json` (step 1), and run the check again:
+![Fixed-width Ramotion button illustration showing four variants and five states](docs/images/ramotion-buttons.png)
 
 ```bash
-npm run check -- generated/atoms/tab.json
+npm run check -- examples/buttons/button.draft.json
 ```
 
-### 5. Merge
+![Button validation output showing one missing semantic role and two open questions](docs/images/button-validation.png)
 
-```bash
-npm run merge -- generated/atoms/tab.json --dry    # preview: added, changed, stale
-npm run merge -- generated/atoms/tab.json          # write tokens.json
-npm run merge -- generated/atoms/tab.json --prune  # also remove stale tokens
+## Token architecture
+
+```text
+atoms / molecules / organisms
+  ├─ colors     → semantic roles → primitive.color
+  └─ dimensions → primitive scales
 ```
 
-A fragment describes its component completely, so tokens the component still has in
-`tokens.json` but not in the fragment — a state removed in Figma, say — are listed as **stale**.
-`--prune` deletes them; without it they stay.
+| Collection | Rules |
+| --- | --- |
+| `primitive` | Stores raw values. Pixel values are whole numbers. |
+| `semantic` | Stores color roles named `group/token`, each referencing `primitive.color`. |
+| `atoms`, `molecules`, `organisms` | Reference semantic roles for colors and the appropriate primitive scales for dimensions. For example, radius uses `radius`, padding and gap use `spacing`, border size uses `border-weight`, width and height use `size`, and shadow dimensions use `effect`. |
 
-### 6. Import into Figma
+Component tokens use references instead of literals or references to other components.
+Variant, size, and state folders nest in that order. Parts can appear at any level, and
+sizes use their own folder, such as `icon/xs`. Font styling stays in Figma text styles.
+Component line-height can reference `primitive.typography.line-height`.
 
-Load `tokens.json` with the `token-importer` plugin. The plugin **only adds** variables: it never
-changes or deletes one that exists. So when `merge` reports changed or removed tokens, delete
-those variables in Figma first, then import — otherwise they keep their old values there.
+A generated fragment writes to its own component layer. Changes to `primitive` and
+`semantic` are made in Figma. The merge preserves existing fields the fragment omits, such
+as `blendMode` and ordinary descriptions. A fragment may carry a `description` only as a
+`TODO: ` note, such as a color mismatch or a dimension inferred or rounded to a scale.
+When a later draft omits the note for that token, the merge removes the old `TODO`.
 
-## Commands
+See the [full token rules](docs/token-rules.md) for all scales, naming conventions, and
+validation rules.
+
+## Color policy
+
+The [color classifier](scripts/color.mjs) accepts hex colors and compares them with the current
+palette using OKLab distance and a near-match threshold of `SNAP = 0.02`. It flags the purple
+Figma section frame (`#9747FF`) to be skipped.
+
+| Case | Finding | Draft behavior |
+| --- | --- | --- |
+| A | Exact palette match with a semantic role | Reference a matching role |
+| A2 | Exact palette match, but the expected role points to another color | Reference a role that matches the color and record the conflict in a `TODO` |
+| C | Near palette match with a semantic role | Reference the matching role and record the original hex in a `TODO` |
+| B | Exact palette match with no semantic role | Blocked pending a semantic role |
+| C | Near palette match with no semantic role | Blocked pending a semantic role |
+| D | Translucent color | Blocked pending an alpha primitive and semantic role |
+| E | No near palette match | Blocked pending a primitive and semantic role |
+
+See the [full color policy](docs/token-rules.md#6-colors) for how the cases are applied.
+
+## Command reference
+
+Run the npm commands from the repository root.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run check` | validate the whole `tokens.json` |
-| `npm run check -- generated/atoms/tab.json` | validate a fragment against `tokens.json`, inside its layer |
-| `npm run color -- "#0083C9"` | classify a colour: palette match, semantic roles, §6 case, whether it blocks; anything that is not hex is refused |
-| `npm run color -- "#F2F2F2" --role=semantic.background.hover` | compare against the role expected by meaning |
-| `npm run color -- "#0A0A0A" --role=semantic.text.strong` | name the role to propose when none covers the colour |
-| `npm run merge -- generated/<layer>/<c>.json [--dry] [--prune]` | merge a fragment, refused on any error |
-| `npm test` | run the test suite |
-| `npm run storybook` | the documentation, on port 6007 |
+| `npm run check` | Validate the entire `tokens.json` |
+| `npm run check -- generated/atoms/tab.json` | Validate a draft against the base export in the draft's layer |
+| `npm run color -- "#0083C9"` | Classify a hex color and list palette matches, roles, and whether the case blocks the merge |
+| `npm run color -- "#F2F2F2" --role=semantic.background.hover` | Compare the color with the expected role |
+| `npm run color -- "#0A0A0A" --role=semantic.text.strong` | Name the proposed role when the color has no match among existing roles |
+| `npm run merge -- generated/<layer>/<component>.json [--dry] [--prune]` | Apply a validated fragment, preview changes with `--dry`, or remove stale tokens with `--prune` |
+| `npm test` | Run the Node.js test suite |
+| `npm run storybook` | Serve the documentation locally on port 6007 |
+| `npm run build-storybook` | Build the static documentation into `storybook-static/` |
 
-`check` prints three lists: **errors** (block the merge), **missing semantic roles** (a subset of
-the errors, with the tokens waiting for each) and **open questions** (`TODO` notes, which do not
-block). It exits non-zero on errors.
+## Storybook
 
-## The colour policy in short
+The local Storybook includes a visual walkthrough, a token browser, a color classifier, and
+a fragment lab. The interactive examples run the repository scripts in the browser against
+the included `tokens.json`.
 
-| Case | Meaning | Result |
-| --- | --- | --- |
-| A | exact match, a semantic role covers it | reference the role |
-| A2 | exact match, but the role expected by meaning is another colour | reference the role that matches by colour + `TODO` |
-| C | a hair off a palette colour that has a role | reference the role + `TODO` with the original hex |
-| B | exact match, no role | **blocked** — reference the role it should have, add it in Figma |
-| C | a hair off a palette colour with no role | **blocked**, same as B |
-| D | translucent | **blocked** — needs a new primitive with alpha and a role |
-| E | not in the palette | **blocked** — needs a new primitive and a role |
-
-Colours are compared in OKLab, where a fixed distance means the same perceptual difference
-across the whole space; the threshold is `SNAP = 0.02` in `scripts/color.mjs`.
-
-## Security checks
-
-The repository follows the internal secure tool baseline: Gitleaks and hygiene
-hooks locally, and GitLab SAST, Secret Detection, Dependency Scanning and a
-forbidden-files check in CI. Hooks are not versioned by Git, so each clone needs:
+Node.js 22.12 or newer is recommended for Storybook. Install dependencies from the lockfile
+with `npm ci`. The project also supports `npm install` for local documentation setup.
 
 ```bash
-pipx install pre-commit   # and gitleaks for your OS
-pre-commit install
+npm ci
+npm run storybook
 ```
 
-Details, false-positive handling and the full list of checks:
-[`docs/security-checks.md`](docs/security-checks.md).
+Open [the local Storybook](http://localhost:6007). To build the static version, run
+`npm run build-storybook`.
 
-## Layout
+Storybook uses vendored Ramotion Design System 1.5.0 components, including Button and Input,
+and the system's CSS tokens. The public distribution uses system font fallbacks. The
+[vendored source notes](vendor/design-system/README.md) record the upstream commit and update
+procedure. The vendored token export is a separate compatibility fixture, and building
+Storybook uses the vendored code without private registry credentials.
 
-```
-tokens.json              the Figma export: the single source of truth
-docs/token-rules.md      the rules: architecture, scales, naming, colour policy, what blocks a merge
-.claude/commands/        /tokens, the extraction command
-scripts/lib.mjs          shared tree helpers and the architecture vocabulary (folders, properties, scales)
-scripts/check.mjs        validator
-scripts/color.mjs        colour classifier and proposals for missing roles
-scripts/merge.mjs        fragment → tokens.json, with stale detection and --prune
-examples/README.md       a worked example, end to end
-examples/tabs.svg        a four-variant export
-examples/tab.json        the fragment it produces
-test/                    node:test suite
-stories/                 Storybook documentation, running the scripts in the browser
-.storybook/              Storybook config; stubs node:fs so the scripts load unchanged
-input/<layer>/           SVG exports, by layer (git-ignored)
-generated/<layer>/       fragments, by layer (git-ignored)
-```
+## Contributing
 
-## Design decisions
-
-**Extraction and merging are separate steps.** A model editing a large source of truth directly
-is a bad trade. It writes a small fragment instead, reviewable as a diff, and a deterministic
-script applies it. Fields the fragment does not carry — descriptions, blend modes — survive from
-the token already in place.
-
-**Rules are errors, not warnings.** A warning scrolls away; an error stops the merge. Every rule
-of the architecture is checked, so `tokens.json` can only ever hold tokens that follow it.
-
-**A missing role blocks instead of being worked around.** Referencing a primitive "for now"
-would let the component drift from the meaning layer for good. Referencing the role the colour
-should have keeps the fragment correct as written: it simply waits until Figma has the role.
-
-**A token is never dropped.** A skipped property vanishes silently and the Figma component keeps
-an unbound value. Open questions live in the token's own description (`TODO:`), where they
-travel into Figma and `check` lists them.
-
-**Descriptions are for open questions only.** A generated token has no `description` unless a
-person has to decide something about it — a colour case other than A, a value rounded onto its
-scale, or one inferred rather than measured — and then it is always a `TODO: ` note. That keeps
-every description in Figma meaningful: if a variable has one, it needs attention. When a later
-extraction drops the note, `merge` removes it from `tokens.json`; descriptions a person wrote in
-Figma are never touched. The full list of conditions is in §2 of the rules.
-
-**Colour accuracy beats naming.** When a mockup uses a shade that a role of another meaning
-covers, the reference follows the colour, so the component does not change appearance; the
-conflict is recorded in a `TODO` rather than resolved silently.
-
-**The extractor writes component layers only.** `primitive` and `semantic` are designed in Figma;
-the extractor proposes what they lack as ready-to-paste JSON.
-
-## Tests
+Run the same core checks GitHub Actions uses before opening a pull request.
 
 ```bash
 npm test
+npm run check
+python3 scripts/ci/check_forbidden_files.py
 ```
 
-Covers every rule of the validator (component colors, scales, raw values, cross-component
-references, typography, properties, folder order, glued sizes, primitive and semantic rules,
-unknown collections, broken references, cycles, fragments writing outside their layer), the
-colour policy and its blocking cases, the refusal of anything that is not a hex colour, the
-proposals for missing roles, running from a path with spaces, the merge (added / changed /
-untouched, field preservation, key order) and stale detection with `--prune`. `tokens.json`
-itself is asserted to follow every rule, and the worked example is asserted to be blocked by
-exactly its four missing roles — and to merge once they exist.
+The [test suite](test/tokens.test.mjs) covers token rules, color classification, merge behavior,
+and compatibility with the vendored token export. It also checks that the tabs draft reports
+four missing roles and passes validation once those roles are present. The
+[Verify workflow](.github/workflows/ci.yml) also builds Storybook.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the tests, token validation, file hygiene
-check, and Storybook build. The original GitLab CI configuration is retained.
+For local security checks, install pre-commit and [Gitleaks](docs/security-checks.md#install-gitleaks),
+then enable the hooks in your clone.
 
-## Design-system integration
+```bash
+pipx install pre-commit
+pre-commit install
+```
 
-Storybook uses Ramotion 1.5.0 Button and Input components and the system CSS tokens
-from `vendor/design-system`. The public distribution uses system font fallbacks; font
-binaries are excluded. The pinned upstream commit and update
-procedure are in `vendor/design-system/README.md`. This source subset avoids requiring a private
-registry credential to build the docs. The root `tokens.json` remains the Figma extraction export;
-the vendored export is tested separately for compatibility.
+The retained [GitLab CI configuration](.gitlab-ci.yml) includes SAST, Secret Detection,
+Dependency Scanning, and the forbidden-files check. See the [security checks guide](docs/security-checks.md)
+for tool installation and false-positive handling.
+
+### Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| [`tokens.json`](tokens.json) | Figma Variables export used by extraction and validation |
+| [`docs/token-rules.md`](docs/token-rules.md) | Architecture, scales, naming, and color policy |
+| [`.claude/commands/tokens.md`](.claude/commands/tokens.md) | Claude Code extraction instructions |
+| [`scripts/`](scripts/) | CLI scripts and shared token tree helpers |
+| [`examples/`](examples/) | Checked-in SVGs and worked fragments |
+| [`stories/`](stories/) and [`.storybook/`](.storybook/) | Visual docs and browser configuration, including a `node:fs` stub |
+| [`input/`](input/) and [`generated/`](generated/) | Git-ignored workspace for your SVG exports and fragments |
 
 ## License
 
-ISC; see [LICENSE](LICENSE). Vendored source provenance and font exclusions are documented
-in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+ISC. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for vendored
+source and font exclusions.
+
+[ci-badge]: https://github.com/Ramotion/figma-token-extractor/actions/workflows/ci.yml/badge.svg?branch=main
+[ci]: https://github.com/Ramotion/figma-token-extractor/actions/workflows/ci.yml
+[license-badge]: https://img.shields.io/badge/license-ISC-blue
